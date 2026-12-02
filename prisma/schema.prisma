@@ -1,0 +1,107 @@
+// PURPOSE: Model authentication, roles, editorial articles and members' saved firms in PostgreSQL.
+// INPUTS/OUTPUTS: Prisma reads the schema to generate its client and compare migrations.
+// DEPENDS ON: PostgreSQL, Better Auth's core fields and the seeded MEMBER role.
+// USED BY: The auth adapter, dashboard, public publication and migration tools.
+// NOTES: A null publishedAt identifies a draft. Slugs remain stable after creation.
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Role {
+  key   String @id @db.VarChar(40)
+  name  String @db.VarChar(80)
+  users User[]
+}
+
+model User {
+  id             String    @id
+  name           String
+  email          String    @unique
+  emailVerified  Boolean   @default(false)
+  image          String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  role           String    @default("MEMBER") @db.VarChar(40)
+  roleDefinition Role      @relation(fields: [role], references: [key], onDelete: Restrict, onUpdate: Restrict)
+  sessions       Session[]
+  accounts       Account[]
+  posts          Post[]
+  savedFirms     SavedFirm[]
+
+  @@index([role])
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model Post {
+  id          String    @id @default(cuid())
+  slug        String    @unique @default(cuid())
+  title       String    @db.VarChar(160)
+  body        String
+  article     Json?
+  authorId    String
+  author      User      @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  publishedAt DateTime?
+
+  @@index([publishedAt, id])
+  @@index([authorId])
+}
+
+model SavedFirm {
+  userId    String
+  firmSlug  String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([userId, firmSlug])
+}

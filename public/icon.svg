@@ -1,0 +1,19 @@
+<!--
+PURPOSE: Defines the customplus favicon as vector artwork.
+INPUTS/OUTPUTS: Provides a 64-by-64 viewBox and a gradient letter and plus mark.
+DEPENDS ON: Inline SVG paths and gradient stops.
+USED BY: Root metadata in src/app/layout.tsx.
+NOTES: The browser renders it at small favicon sizes.
+-->
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>customplus</title>
+  <defs>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#c6f9e9"/>
+      <stop offset="1" stop-color="#85b9ed"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0f0e0f"/>
+  <path d="M32 23a13 13 0 1 0 0 18m15-15v12m-6-6h12" fill="none" stroke="url(#accent)" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,15 @@
+# PURPOSE: Limit the files sent to the Docker build.
+# INPUTS/OUTPUTS: Local paths produce a clean image build context.
+# DEPENDS ON: Dockerfile and the project directory structure.
+# USED BY: Docker and Compose.
+# NOTES: Generated source comes from the build. Secrets and local verification records stay outside the image.
+.git
+.unlazy
+.env
+.env.*
+node_modules
+.next
+generated
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store

@@ -1,0 +1,66 @@
+# PURPOSE: Run customplus, PostgreSQL, migrations and a local verification email inbox.
+# INPUTS/OUTPUTS: Local configuration supplies web and inbox ports, SMTP and optional Google credentials.
+# DEPENDS ON: Dockerfile, scripts/init-env.mjs and Prisma's checked-in migrations.
+# USED BY: Docker Compose.
+# NOTES: Both web interfaces bind to loopback. SMTP and PostgreSQL stay on the Compose network.
+name: customplus
+services:
+  db:
+    image: postgres:18.7-bookworm
+    environment:
+      POSTGRES_DB: customplus
+      POSTGRES_USER: customplus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init-env.mjs first}
+    volumes:
+      - data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U customplus -d customplus"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      target: tools
+    environment:
+      DATABASE_URL: &db-url postgresql://customplus:${POSTGRES_PASSWORD}@db:5432/customplus
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["npm", "run", "migrate"]
+    restart: "no"
+
+  app:
+    build:
+      context: .
+      target: runtime
+    environment:
+      DATABASE_URL: *db-url
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Run scripts/init-env.mjs first}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:${APP_PORT:-3100}}
+      SMTP_URL: ${SMTP_URL:-smtp://mailpit:1025}
+      MAIL_FROM: ${MAIL_FROM:-customplus <no-reply@customplus.test>}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    ports:
+      - "127.0.0.1:${APP_PORT:-3100}:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/auth/ok').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      start_period: 20s
+      retries: 6
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8026}:8025"
+    restart: unless-stopped
+volumes:
+  data:

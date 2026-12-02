@@ -1,0 +1,14 @@
+# PURPOSE: Keep local credentials and generated files out of version control.
+# INPUTS/OUTPUTS: Path patterns tell Git which untracked files to ignore.
+# DEPENDS ON: npm, Next.js, Prisma and the Docker setup.
+# USED BY: Git and developers.
+# NOTES: The migration history and npm lockfile belong in version control. Local evidence stays untracked.
+.env
+.env.*
+.unlazy/
+node_modules/
+.next/
+generated/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store

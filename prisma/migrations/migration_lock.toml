@@ -1,0 +1,6 @@
+# PURPOSE: Record the database provider for this migration history.
+# INPUTS/OUTPUTS: Prisma reads the PostgreSQL provider identifier.
+# DEPENDS ON: The datasource in prisma/schema.prisma.
+# USED BY: Prisma Migrate.
+# NOTES: Keep this file with the migrations when committing changes.
+provider = "postgresql"
