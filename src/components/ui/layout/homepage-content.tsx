@@ -2,7 +2,7 @@
 // INPUTS/OUTPUTS: Accepts the rendered Home content and uses the active section, filter, and sort state.
 // DEPENDS ON: frame.tsx, core Button, Card, Icon, and SelectField, and styles/tw.ts.
 // USED BY: src/app/page.tsx.
-// NOTES: Home content is server-rendered. Topic views use local filters and shared glass surfaces for cards and the main callout.
+// NOTES: Home content is server-rendered. Topic callouts use the shared glass surface and foreground.
 
 "use client";
 
@@ -291,7 +291,7 @@ const s = {
   ].join(" "),
   compareSpotlight: [
     "fp-header-compareSpotlight",
-    String.raw`glass-surface grid items-center [color:#f6efe5] p-[var(--panel-padding)] mx-0 my-[var(--section-gap)]`,
+    String.raw`glass-surface grid items-center text-cream p-[var(--panel-padding)] mx-0 my-[var(--section-gap)]`,
     String.raw`rounded-ui gap-6`,
     String.raw`[@media(width>640px)]:[grid-template-columns:1fr_1fr] [@media(width<=640px)]:[grid-template-columns:1fr]`,
     String.raw`[&_button]:inline-flex [&_button]:items-center [&_button]:justify-between [&_button]:bg-transparent`,

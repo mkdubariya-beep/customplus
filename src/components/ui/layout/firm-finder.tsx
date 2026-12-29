@@ -1,8 +1,8 @@
-// PURPOSE: Provides homepage firm-name search, market pills, table filters, and results.
+// PURPOSE: Provides homepage firm-name search, a joined market selector, table filters, and results.
 // INPUTS/OUTPUTS: Updates the firm table as the reader types a name or selects a filter.
 // DEPENDS ON: React, program-search.ts, FirmTable, Button, TextField, FilterGroup, Popover, Icon, and the glass-surface utility.
 // USED BY: The customplus homepage.
-// NOTES: The glow is static and fades at both sides. The detail toolbar scrolls below 1024px.
+// NOTES: Overlapping mint and blue gradients form one soft glow behind the homepage search.
 
 "use client";
 
@@ -27,6 +27,11 @@ type FilterMenu = { label: string; options: MenuChoice[]; previewCount?: number 
 );
 
 const filterPill = "glass-surface inline-flex min-h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-2 text-xs text-white sm:px-3 sm:text-[13px] sm:[@media(pointer:coarse)]:min-h-11";
+const marketSegment = [
+  "min-h-9 min-w-0 rounded-full px-2 text-xs font-medium whitespace-nowrap text-white sm:px-4 sm:text-[13px]",
+  "hover:bg-white/10 aria-pressed:bg-accent-start/15 aria-pressed:text-accent",
+  "focus-visible:-outline-offset-2 motion-safe:transition-colors [@media(pointer:coarse)]:min-h-11",
+].join(" ");
 
 const plainChoices = (labels: string[]) => labels.map(label => ({ value: label, label }));
 const countryNames = new Intl.DisplayNames("en", { type: "region" });
@@ -165,15 +170,15 @@ export function FirmFinder() {
       <div
         data-finder-glow
         aria-hidden="true"
-        className={"pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-80 max-w-[67rem] mask-[linear-gradient(90deg,transparent,black_16%,black_84%,transparent)] max-sm:-mx-[var(--gutter)] sm:h-[26rem] forced-colors:hidden " +
-          "[--mint-glow-size:52%_25%] [--mint-glow-y:46%] [--mint-glow-opacity:34%] [--sky-glow-size:55%_25%] " +
-          "sm:[--mint-glow-size:39%_43%] sm:[--mint-glow-y:51%] sm:[--mint-glow-opacity:26%] sm:[--sky-glow-size:42%_40%] " +
-          "[background:radial-gradient(ellipse_var(--mint-glow-size)_at_40%_var(--mint-glow-y),color-mix(in_srgb,var(--color-accent-start)_var(--mint-glow-opacity),transparent),transparent),radial-gradient(ellipse_var(--sky-glow-size)_at_57%_59%,color-mix(in_srgb,var(--color-accent-end)_42%,transparent),transparent)]"}
+        className={"pointer-events-none absolute inset-x-0 top-0 -z-10 mx-auto h-64 max-w-[67rem] sm:h-80 forced-colors:hidden " +
+          "[background-image:radial-gradient(ellipse_62%_54%_at_44%_51%,color-mix(in_srgb,var(--color-accent-start)_13%,transparent),transparent_70%),radial-gradient(ellipse_62%_52%_at_58%_55%,color-mix(in_srgb,var(--color-accent-end)_16%,transparent),transparent_67%)]"}
       />
       <div className="mx-auto w-full max-w-[58rem] space-y-5">
         <header className="space-y-2 text-center">
-          <h1 id="firm-finder-title" className="text-[length:var(--text-display)] leading-tight">Find a prop firm</h1>
-          <p className="text-muted">Compare challenge fees, ratings, and program terms.</p>
+          <h1 id="firm-finder-title" className="text-[length:clamp(2.25rem,4.4vw,3.5rem)] leading-[1.1] tracking-[-0.045em]">
+            Find a <span className="bg-clip-text text-transparent [background-image:var(--gradient-accent)] forced-colors:text-cream">prop firm</span>
+          </h1>
+          <p className="text-cream/75 sm:text-base">Compare challenge fees, ratings, and program terms.</p>
         </header>
 
         <div className="grid gap-3">
@@ -191,11 +196,12 @@ export function FirmFinder() {
             />
           </div>
 
-          <div role="group" aria-label="Markets" className="mx-auto flex w-fit max-w-full flex-wrap justify-center gap-2">
+          <div role="group" aria-label="Markets"
+            className="glass-surface mx-auto grid w-fit max-w-full grid-cols-4 rounded-full border-white/10 bg-ink/65 p-0.5">
             {programMarketOptions.map(market => (
               <button key={market} type="button" aria-pressed={filters.market === market}
                 aria-controls="firm-finder-results"
-                className={filterPill + " border-white/10 bg-ink/65 hover:bg-white/10 aria-pressed:border-accent/45 aria-pressed:bg-accent-start/15 aria-pressed:text-accent"}
+                className={marketSegment}
                 onClick={() => setFilters(current => ({ ...current, market: current.market === market ? null : market }))}>
                 {market}
               </button>

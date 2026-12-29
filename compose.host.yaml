@@ -1,0 +1,12 @@
+# PURPOSE: Make the development database and mail catcher reachable from a host-run Next.js server.
+# INPUTS/OUTPUTS: Compose publishes PostgreSQL and SMTP on loopback.
+# DEPENDS ON: compose.yaml and the separate development environment in .env.local.
+# USED BY: Developers running Next.js outside Docker.
+# NOTES: Use the customplus-host-dev project to keep this database separate from the regular stack.
+services:
+  db:
+    ports:
+      - "127.0.0.1:5433:5432"
+  mailpit:
+    ports:
+      - "127.0.0.1:1026:1025"

@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev --hostname 0.0.0.0",
+    "dev": "prisma generate --config prisma7.config.ts && next dev --hostname 0.0.0.0",
     "build": "next build",
     "generate": "prisma generate --config prisma7.config.ts",
     "migrate": "prisma migrate deploy --config prisma7.config.ts",

@@ -1,6 +1,6 @@
 // PURPOSE: Stores reviewed programs, trading availability, policy answers, and firm comparison facts.
 // INPUTS/OUTPUTS: Exports program records, terms review dates, and the date of the comparison snapshot.
-// DEPENDS ON: Each firm's official terms and the linked Trustpilot profiles.
+// DEPENDS ON: Each firm's official terms, the linked Trustpilot profiles, and bundled company flag images.
 // USED BY: The homepage table, firm directory, profile routes, and site search.
 // NOTES: Max allocation is the largest published starting account. Country exceptions cover the countries offered in the homepage filter.
 
@@ -117,7 +117,7 @@ export const programs = [
     company: {
       ceo: "Saul Lokier",
       country: "United Kingdom",
-      countryFlag: "https://flagcdn.com/w80/gb.png",
+      countryFlag: "/images/flag-gb.png",
       trustpilot: "4.7",
       created: "Jan 2016",
       years: "10",

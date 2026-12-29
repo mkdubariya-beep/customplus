@@ -1,6 +1,6 @@
 // PURPOSE: Edit the member's display name and photograph using the themed profile controls.
 // INPUTS/OUTPUTS: Session details initialize the form. A bounded browser-prepared photo and name go to the profile action.
-// DEPENDS ON: React, browser image decoding and canvas, themed Button and TextField, and the member avatar.
+// DEPENDS ON: React, browser image decoding and canvas, and themed Avatar, Button and TextField.
 // USED BY: /account/profile.
 // NOTES: The original photo file stays in the browser. The sign-in address is displayed from the session.
 "use client";
@@ -8,7 +8,7 @@
 import { useActionState, useRef, useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/core/button";
 import { TextField } from "@/components/ui/core/text";
-import { MemberAvatar } from "../member-avatar";
+import { Avatar } from "@/components/ui/core/avatar";
 import { updateProfile } from "./profile-actions";
 
 const photoTypes = ["image/jpeg", "image/png", "image/webp"];
@@ -63,7 +63,7 @@ export function ProfileForm({ name, email, image }: { name: string; email: strin
   return (
     <form action={action} className="grid items-start gap-x-8 gap-y-7 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.4fr)]">
       <section aria-labelledby="member-photo-title" className="flex min-w-0 flex-wrap items-start gap-4 md:flex-col">
-        <MemberAvatar name={displayName} image={activePhoto} size={80} />
+        <Avatar name={displayName} image={activePhoto} size={80} />
         <div className="min-w-0">
           <h2 id="member-photo-title" className="text-[length:var(--text-h3)] leading-tight">Profile photo</h2>
           <p id="member-photo-requirements" className="mt-1 text-sm text-muted">JPG, PNG, or WebP. Up to 5 MB.</p>

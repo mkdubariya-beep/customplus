@@ -1,7 +1,7 @@
 // PURPOSE: Renders a themed Radix select field for forms and sorting.
-// INPUTS/OUTPUTS: Exports SelectField. Accepts option records, value, change handler, variant, and optional form metadata.
+// INPUTS/OUTPUTS: Exports SelectField with controlled selection or a form default, option records, and optional form metadata.
 // DEPENDS ON: React, Radix Select, icon.tsx, and global glass, menu, and overlay styles.
-// USED BY: layout/homepage-content.tsx and layout/component-guide.tsx.
+// USED BY: Homepage content, the component guide, and admin role assignment.
 // NOTES: Menus use dense charcoal glass. The sort panel aligns to the current item. Other panels position beside the trigger.
 
 "use client";
@@ -12,11 +12,15 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Icon } from "./icon";
 
 type Choice = { value: string; label: string; disabled?: boolean };
+type Selection =
+  | { value: string; onValueChange: (value: string) => void; defaultValue?: never }
+  | { defaultValue: string; value?: never; onValueChange?: never };
 
 export function SelectField({
   id,
   label,
   value,
+  defaultValue,
   onValueChange,
   options,
   name,
@@ -25,13 +29,11 @@ export function SelectField({
 }: {
   id: string;
   label?: string;
-  value: string;
-  onValueChange: (value: string) => void;
   options: Choice[];
   name?: string;
   disabled?: boolean;
   variant?: "default" | "sort";
-}) {
+} & Selection) {
   const [inputMode, setInputMode] = useState<"pointer" | "keyboard">("pointer");
   const [open, setOpen] = useState(false);
   const content = useRef<HTMLDivElement>(null);
@@ -56,6 +58,7 @@ export function SelectField({
       open={open}
       onOpenChange={setOpen}
       value={value}
+      defaultValue={defaultValue}
       onValueChange={onValueChange}
       name={name}
       disabled={disabled}

@@ -1,22 +1,24 @@
 // PURPOSE: Shares the session-aware public shell across public and member routes.
-// INPUTS/OUTPUTS: Receives route content and supplies a header, main landmark, and footer.
-// DEPENDS ON: Better Auth request access, staff permissions, SiteFrame, SiteHeader, and SiteFooter.
+// INPUTS/OUTPUTS: Route content, the current session, and firm summaries render the public shell.
+// DEPENDS ON: Better Auth request access, the firm catalog, SiteFrame, SiteHeader, and SiteFooter.
 // USED BY: The public and member layouts and the global not-found route.
-// NOTES: Only the signed-in and staff capabilities are passed to the browser.
+// NOTES: The header receives account display details and firm names and slugs rather than full catalog records.
 
 import type { ReactNode } from "react";
+import { programs } from "@/app/(public)/prop-firms/programs";
 import { currentUser } from "@/lib/access";
-import { canAccessAdmin } from "@/lib/permissions";
 import { SiteFooter } from "./footer";
 import { SiteFrame } from "./frame";
 import { SiteHeader } from "./header";
+
+const firms = programs.map(({ slug, firm }) => ({ slug, name: firm }));
 
 export async function PublicFrame({ children }: { children: ReactNode }) {
   const user = await currentUser();
 
   return (
     <SiteFrame
-      header={<SiteHeader signedIn={Boolean(user)} showAdmin={Boolean(user?.emailVerified && canAccessAdmin(user.role))} />}
+      header={<SiteHeader account={user ? { name: user.name, image: user.image } : null} firms={firms} />}
       footer={<SiteFooter />}
     >
       {children}

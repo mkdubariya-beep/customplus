@@ -1,7 +1,7 @@
 <!--
-PURPOSE: Documents the bundled editorial photographs and the Google mark used by authentication controls.
+PURPOSE: Documents the bundled editorial photographs, Google sign-in mark, and UK flag.
 INPUTS/OUTPUTS: Provides a description, serving path, attribution dependency, and known caller for each image.
-DEPENDS ON: The local images, credits.json, and Google’s published brand assets.
+DEPENDS ON: The local images, credits.json, Google’s published brand assets, and Flagpedia.
 USED BY: Maintainers and AI agents updating the bundled images.
 NOTES: Photographs are available to editorial pages. The Google mark is dedicated to Google account actions.
 -->
@@ -119,3 +119,11 @@ NOTES: Photographs are available to editorial pages. The Google mark is dedicate
 - DEPENDS ON: The published Google mark. [Google Identity branding guidelines](https://developers.google.com/identity/branding-guidelines)
 - USED BY: `src/components/auth-controls.tsx`.
 - NOTES: Preserve the source artwork and aspect ratio.
+
+### `flag-gb.png`
+
+- PURPOSE: Displays the UK flag next to the country on the The5ers firm profile.
+- INPUTS/OUTPUTS: Serves the bundled 80 × 40 PNG at `/images/flag-gb.png`.
+- DEPENDS ON: The public-domain [UK flag from Flagpedia](https://flagpedia.net/the-united-kingdom/download/images).
+- USED BY: `src/app/(public)/prop-firms/programs.ts` and `firm-details.tsx`.
+- NOTES: Keep the 2:1 aspect ratio. The app serves the image from this project.

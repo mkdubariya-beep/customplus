@@ -1,7 +1,7 @@
 // PURPOSE: Save an author's draft or publish a reviewed draft from the admin workspace.
-// INPUTS/OUTPUTS: Valid form fields create a stable article URL or update a draft and refresh affected routes.
+// INPUTS/OUTPUTS: Valid fields create a draft and open it, or update or publish an existing draft.
 // DEPENDS ON: The admin guards, Prisma, Node crypto, Next.js revalidation and the draft's edit timestamp.
-// USED BY: The forms on /admin/editorial.
+// USED BY: The new-post and draft detail forms under /admin/editorial.
 // NOTES: Slugs are assigned once. Ownership, draft status and version are checked inside the write.
 "use server";
 
@@ -33,6 +33,7 @@ export async function saveDraft(_previous: FormResult, form: FormData): Promise<
   }
 
   const id = field(form, "id");
+  let createdId: string | undefined;
   if (id) {
     const updatedAt = draftVersion(form);
     if (!updatedAt) return { error: "Reload the editorial workspace to get the current draft." };
@@ -42,10 +43,16 @@ export async function saveDraft(_previous: FormResult, form: FormData): Promise<
     });
     if (!result.count) return { error: "This draft changed or is no longer editable. Reload the editorial workspace." };
   } else {
-    await db().post.create({ data: { authorId: user.id, slug: newPostSlug(title), title, body } });
+    const draft = await db().post.create({
+      data: { authorId: user.id, slug: newPostSlug(title), title, body },
+      select: { id: true },
+    });
+    createdId = draft.id;
   }
   revalidatePath("/admin/editorial");
   revalidatePath("/admin");
+  if (createdId) redirect(`/admin/editorial/${createdId}?saved=1`);
+  revalidatePath(`/admin/editorial/${id}`);
   return { success: "Draft saved." };
 }
 
@@ -56,10 +63,11 @@ export async function publishDraft(_previous: FormResult, form: FormData): Promi
   const [published] = await db().post.updateManyAndReturn({
     where: { id: field(form, "id"), publishedAt: null, updatedAt },
     data: { publishedAt: new Date() },
-    select: { slug: true },
+    select: { id: true, slug: true },
   });
   if (!published) return { error: "This draft changed or was already published. Reload to review it." };
   revalidatePath("/admin/editorial");
+  revalidatePath(`/admin/editorial/${published.id}`);
   revalidatePath("/admin");
   revalidatePath("/");
   revalidatePath("/blog");

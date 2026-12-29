@@ -1,32 +1,39 @@
-// PURPOSE: Renders the Balanced site header, shortcuts, mobile menu, and account links.
-// INPUTS/OUTPUTS: Session capabilities and SiteFrame state determine public navigation and account controls.
-// DEPENDS ON: Next.js Link, SiteFrame, HeaderSearch, SocialLinks, Radix DropdownMenu, SignOut, Icon, and glass utilities.
-// USED BY: PublicFrame.
-// NOTES: Mobile tiles and the centered social pill use a glass sheen on an ink canvas. Keyboard opening focuses the first enabled dropdown item.
+// PURPOSE: Render the branded site header with shared desktop and mobile navigation, search, and account controls.
+// INPUTS/OUTPUTS: The session, firm profiles, and SiteFrame state determine navigation and account controls.
+// DEPENDS ON: Next.js navigation and logo assets, SiteFrame, HeaderCurtain, account and search controls, and Radix DropdownMenu.
+// USED BY: PublicFrame and StaffNavigation.
+// NOTES: Mobile expands one primary panel at a time and shares its links and feature card with desktop.
 
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DropdownMenu } from "radix-ui";
 import { tw } from "@/styles/tw";
 import { siteNavigationItems, useSiteFrame } from "./frame";
 import { HeaderSearch } from "./search-popup";
+import { HeaderAccountMenu, type HeaderAccount } from "./header-account-menu";
+import { getHeaderPanels, HeaderCurtain, HeaderPanelContent, isHeaderPanel, isHeaderSectionActive, primaryNavigation, type HeaderPanelLabel } from "./header-curtain";
 import { SocialLinks } from "./social-links";
 import { Icon } from "@/components/ui/core/icon";
-import { SignOut } from "@/components/auth-controls";
 
-export type HeaderMenuItem = { label: string; description: string; destination?: string };
+export type HeaderMenuItem = {
+  label: string;
+  description: string;
+  destination?: string;
+  icon?: ComponentProps<typeof Icon>["name"];
+};
 
-/** A compact text-only navigation list. */
-export function HeaderDropdown({ label, items, section, open, onOpenChange, onNavigate }: {
+export function HeaderDropdown({ label, items, section, open, onOpenChange, onNavigate, triggerClassName }: {
   label: string;
   items: HeaderMenuItem[];
   section: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onNavigate: (section: string) => void;
+  triggerClassName?: string;
 }) {
   const id = useId();
   const [inputMode, setInputMode] = useState<"pointer" | "keyboard">("pointer");
@@ -75,7 +82,10 @@ export function HeaderDropdown({ label, items, section, open, onOpenChange, onNa
 
   return (
     <DropdownMenu.Root open={open} onOpenChange={next => { cancelClose(); onOpenChange(next); }} modal={false}>
-      <DropdownMenu.Trigger ref={trigger} className={tw(s.bridgeNavButton)}
+      <DropdownMenu.Trigger ref={trigger} className={triggerClassName ?? tw(s.bridgeNavButton)}
+        data-active={items.some(({ destination, label }) => (
+          (destination ?? label) === section || (destination?.startsWith("/") && section.startsWith(destination + "/"))
+        )) || undefined}
         onPointerEnter={enterTrigger} onPointerLeave={leave}
         onPointerDown={event => {
           setInputMode("pointer");
@@ -122,7 +132,10 @@ export function HeaderDropdown({ label, items, section, open, onOpenChange, onNa
               aria-label={item.label} aria-describedby={`${id}-${index}`}
               aria-current={section === (item.destination ?? item.label) ? "page" : undefined}
               onSelect={() => { returnFocus.current = true; onNavigate(item.destination ?? item.label); }}>
-              <span className={tw(s.dropdownLabel)}>{item.label}</span>
+              <span className={tw(s.dropdownLabel, item.icon && "inline-flex items-center gap-2")}>
+                {item.icon && <Icon name={item.icon} />}
+                {item.label}
+              </span>
               <span className={tw("sr-only")} id={`${id}-${index}`}>{item.description}</span>
             </DropdownMenu.Item>
           ))}
@@ -132,7 +145,6 @@ export function HeaderDropdown({ label, items, section, open, onOpenChange, onNa
   );
 }
 
-const primaryLinks = ["Prop firms", "Compare", "Offers", "News", "Giveaways"];
 const shortcuts = [
   "Home",
   "Prop firm payouts",
@@ -142,38 +154,30 @@ const shortcuts = [
   "Coupon codes",
   "Position size calculator",
 ];
-const menus: Record<string, HeaderMenuItem[]> = {
-  "Prop firms": [
-    { label: "Compare prop firms", description: "Bring firms and their trading conditions side by side." },
-    { label: "Reviews", description: "Explore trader perspectives before your next move." },
-    { label: "Favorite Firms", description: "Keep your shortlist together in one place." },
-    { label: "Browse all firms", destination: "Prop firms", description: "Search the directory by market and evaluation type." },
-    { label: "Challenges", description: "Explore evaluation formats and account options." },
-  ],
-  Giveaways: [
-    { label: "Funded account giveaway", description: "Discover funded account opportunities." },
-    { label: "Offers", description: "Explore offers for your next challenge." },
-  ],
-};
 
+const primaryLabels = new Set<string>(primaryNavigation.map(({ label }) => label));
 const mobileGroups = [
-  { label: "Explore", items: ["Home", ...primaryLinks] },
   { label: "Quick links", items: shortcuts.slice(1) },
   {
     label: "More topics",
-    items: siteNavigationItems.map(({ label }) => label).filter(label => !primaryLinks.includes(label) && !shortcuts.includes(label)),
+    items: siteNavigationItems.map(({ label }) => label).filter(label => !primaryLabels.has(label) && !shortcuts.includes(label)),
   },
 ];
 
 /** The shared Balanced header, navigation controls, and account links. */
-export function SiteHeader({ signedIn, showAdmin }: { signedIn: boolean; showAdmin: boolean }) {
+export function SiteHeader({ account, firms }: { account: HeaderAccount | null; firms: { slug: string; name: string }[] }) {
   const pathname = usePathname();
   const { currentSection: section, navigate, mobileMenuOpen, setMobileMenuOpen } = useSiteFrame();
-  const activeShortcut = section === "Compare" ? "Compare prop firms" : section;
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const panels = getHeaderPanels(firms);
+  const openPanel = isHeaderPanel(openMenu) ? openMenu : null;
+  const openCurtain = mobileMenuOpen ? "" : openPanel ?? "";
+  const mobilePanel = mobileMenuOpen ? openPanel : null;
   const mobileMenuId = useId();
+  const mobilePanelId = useId();
   const brandTrigger = useRef<HTMLButtonElement>(null);
   const mobileMenuTrigger = useRef<HTMLButtonElement>(null);
+  const mobilePanelTriggers = useRef<Partial<Record<HeaderPanelLabel, HTMLButtonElement | null>>>({});
 
   useEffect(() => {
     setOpenMenu(null);
@@ -183,17 +187,20 @@ export function SiteHeader({ signedIn, showAdmin }: { signedIn: boolean; showAdm
   useEffect(() => {
     const trigger = mobileMenuTrigger.current;
     const header = trigger?.closest("header");
-    if (!mobileMenuOpen || !trigger || !header) return;
+    if ((!mobileMenuOpen && !openCurtain) || !trigger || !header) return;
 
     const observer = new ResizeObserver(() => {
-      if (!trigger.getClientRects().length) {
+      const mobileVisible = trigger.getClientRects().length > 0;
+      if (mobileMenuOpen && !mobileVisible) {
+        setOpenMenu(null);
         setMobileMenuOpen(false);
         requestAnimationFrame(() => brandTrigger.current?.focus({ preventScroll: true }));
       }
+      if (openCurtain && mobileVisible) setOpenMenu(null);
     });
     observer.observe(header);
     return () => observer.disconnect();
-  }, [mobileMenuOpen, setMobileMenuOpen]);
+  }, [mobileMenuOpen, openCurtain, setMobileMenuOpen]);
 
   function closeNavigation() {
     setOpenMenu(null);
@@ -205,33 +212,35 @@ export function SiteHeader({ signedIn, showAdmin }: { signedIn: boolean; showAdm
     navigate(item);
   }
 
+  function finishMobileNavigation() {
+    closeNavigation();
+    mobileMenuTrigger.current?.focus();
+  }
+
+  function selectMobileSection(item: string) {
+    finishMobileNavigation();
+    navigate(item);
+  }
+
   const brandControl = (
-    <button ref={brandTrigger} className={tw(s.brand)} onClick={() => selectSection("Home")} title="Return to Home">
-      <span className={tw(s.brandName)}>customplus</span>
+    <button ref={brandTrigger} type="button" className={tw(s.brand)} onClick={() => selectSection("Home")}
+      aria-label="customplus home" title="Return to Home">
+      <picture className="shrink-0">
+        <source media="(min-width: 40rem)" srcSet="/customplus-logo.svg" width={150} height={40} />
+        <Image src="/icon.svg" alt="" width={40} height={40} className="h-10 w-10 sm:w-[150px]" unoptimized />
+      </picture>
     </button>
   );
   const navigationControl = (
-    <nav className={tw(s.inlineNavigation)} aria-label="Primary navigation">
-      {primaryLinks.map(item => menus[item] ? (
-        <HeaderDropdown key={item} label={item} items={menus[item]} section={section}
-          open={openMenu === item} onOpenChange={next => setOpenMenu(current => next ? item : current === item ? null : current)}
-          onNavigate={selectSection} />
-      ) : <button key={item} className={tw(s.bridgeNavButton)} onClick={() => selectSection(item)} aria-current={section === item ? "page" : undefined}>{item}</button>)}
-    </nav>
+    <HeaderCurtain panels={panels} section={section} open={openCurtain}
+      onOpenChange={value => setOpenMenu(current => value || (current === "account" ? current : null))}
+      className={tw(s.inlineNavigation)} triggerClassName={tw(s.bridgeNavButton)} />
   );
   const searchControl = (
     <HeaderSearch items={siteNavigationItems} keyboardShortcut triggerClassName={`${s.iconButton} ${s.searchTrigger}`}
       onNavigate={selectSection} onOpen={closeNavigation} />
   );
-  const accountControls = signedIn ? (
-    <>
-      <Link href="/account" className={tw(s.accountLink, s.signInLink)} onNavigate={closeNavigation}>My account</Link>
-      {showAdmin && <Link href="/admin" className={tw(s.accountLink, s.signUpLink)} onNavigate={closeNavigation}>Admin</Link>}
-      <div className="flex min-w-0 flex-col items-stretch text-center [&_small]:text-error">
-        <SignOut className={tw(s.accountLink, s.signUpLink)} />
-      </div>
-    </>
-  ) : (
+  const authLinks = (
     <>
       <Link href="/signup" className={tw(s.accountLink, s.signUpLink)} onNavigate={closeNavigation}>Sign up</Link>
       <Link href="/login" className={tw(s.accountLink, s.signInLink)} onNavigate={closeNavigation}>Sign in</Link>
@@ -242,16 +251,51 @@ export function SiteHeader({ signedIn, showAdmin }: { signedIn: boolean; showAdm
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="page-container grid gap-4 pt-4 pb-6">
           <nav aria-label="Menu navigation" className="grid gap-6">
+            <section className="min-w-0">
+              <h3 className="mb-2 text-xs leading-[18px] font-medium text-muted">Explore</h3>
+              <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                <li>
+                  <button type="button" className={s.mobileLink} onClick={() => selectMobileSection("Home")}
+                    aria-current={section === "Home" ? "page" : undefined}>Home</button>
+                </li>
+                {primaryNavigation.map(item => {
+                  const current = isHeaderSectionActive(item.label, section) ? "page" : undefined;
+                  if ("href" in item) {
+                    return (
+                      <li key={item.label}>
+                        <Link href={item.href} className={s.mobileLink} aria-current={current} onNavigate={finishMobileNavigation}>{item.label}</Link>
+                      </li>
+                    );
+                  }
+                  const { label } = item;
+                  return (
+                    <li key={label}>
+                      <button type="button" className={tw(s.mobileLink, s.mobilePanelTrigger)}
+                        ref={trigger => { mobilePanelTriggers.current[label] = trigger; }}
+                        aria-expanded={mobilePanel === label} aria-controls={mobilePanelId} aria-current={current}
+                        onClick={() => setOpenMenu(currentMenu => currentMenu === label ? null : label)}>
+                        <span>{label}</span><Icon name="down" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div id={mobilePanelId} role="region" aria-label={mobilePanel ?? undefined} hidden={!mobilePanel}>
+                {mobilePanel && (
+                  <div className="mt-3 grid gap-4">
+                    <HeaderPanelContent panel={panels[mobilePanel]} onNavigate={finishMobileNavigation} />
+                  </div>
+                )}
+              </div>
+            </section>
             {mobileGroups.map(({ label, items }) => (
               <section key={label} className="min-w-0">
                 <h3 className="mb-2 text-xs leading-[18px] font-medium text-muted">{label}</h3>
                 <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {items.map(item => (
                     <li key={item}>
-                      <button type="button" className={s.mobileLink} onClick={() => {
-                        selectSection(item);
-                        mobileMenuTrigger.current?.focus();
-                      }} aria-current={section === item ? "page" : undefined}>
+                      <button type="button" className={s.mobileLink} onClick={() => selectMobileSection(item)}
+                        aria-current={section === item ? "page" : undefined}>
                         <span className="min-w-0 wrap-anywhere">{item}</span>
                       </button>
                     </li>
@@ -263,9 +307,11 @@ export function SiteHeader({ signedIn, showAdmin }: { signedIn: boolean; showAdm
           <SocialLinks className="justify-self-center" />
         </div>
       </div>
-      <div className="shrink-0 border-t border-line bg-ink py-3 sm:hidden">
-        <div className={s.phoneAccounts}>{accountControls}</div>
-      </div>
+      {!account && (
+        <div className="shrink-0 border-t border-line bg-ink py-3 sm:hidden">
+          <div className={s.phoneAccounts}>{authLinks}</div>
+        </div>
+      )}
     </div>
   );
 
@@ -274,28 +320,32 @@ export function SiteHeader({ signedIn, showAdmin }: { signedIn: boolean; showAdm
       onKeyDown={event => {
         if (!mobileMenuOpen || event.key !== "Escape" || event.defaultPrevented) return;
         event.preventDefault();
-        setMobileMenuOpen(false);
-        mobileMenuTrigger.current?.focus();
+        if (mobilePanel) {
+          setOpenMenu(null);
+          mobilePanelTriggers.current[mobilePanel]?.focus();
+          return;
+        }
+        finishMobileNavigation();
       }}>
       <div className={tw("mx-auto w-full max-w-[var(--content-width)] px-[var(--header-gutter)]")}>
         <div className={tw(s.topRow)} data-testid="header-first-row">
           {brandControl}
           {navigationControl}
           {searchControl}
-          <div className={s.actions}>{accountControls}</div>
+          {account ? (
+            <HeaderAccountMenu account={account} open={openMenu === "account"} onOpenChange={open => {
+              if (open) setMobileMenuOpen(false);
+              setOpenMenu(current => open ? "account" : current === "account" ? null : current);
+            }} />
+          ) : <div className={s.actions}>{authLinks}</div>}
           <button ref={mobileMenuTrigger} type="button" className={tw(s.iconButton, s.menuTrigger)}
             aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} aria-expanded={mobileMenuOpen} aria-controls={mobileMenuId}
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+            onClick={() => {
+              setOpenMenu(null);
+              setMobileMenuOpen(!mobileMenuOpen);
+            }}>
             <Icon name={mobileMenuOpen ? "close" : "menu"} />
           </button>
-        </div>
-        <div className={tw(s.navWrap)} inert={mobileMenuOpen}>
-          <nav className={tw(s.shortcutDock)} aria-label="Quick navigation" data-shortcut-design="divided">
-            {shortcuts.map(label => (
-              <button key={label} className={tw(s.dockItem)} aria-label={label} title={label} data-shortcut={label}
-                onClick={() => selectSection(label)} aria-current={activeShortcut === label ? "page" : undefined}><span>{label}</span></button>
-            ))}
-          </nav>
         </div>
       </div>
       {mobileMenu}
@@ -343,13 +393,14 @@ const s = {
   ].join(" "),
   header: [
     "fp-header-header",
-    "[--header-primary-height:3.25rem]",
+    "[--header-primary-height:4rem]",
+    String.raw`[@container_headerpreview_(width>999px)]:[--header-primary-height:4.5rem]`,
     String.raw`[@container_headerpreview_(width>1030px)]:pt-6 [@container_headerpreview_(width>1030px)]:pb-7`,
     String.raw`[@container_headerpreview_(width>1030px)]:px-7 relative`,
     String.raw`[@container_headerpreview_(580px<width<=1030px)]:p-5.5 [@container_headerpreview_(350px<width<=580px)]:px-4`,
     String.raw`[@container_headerpreview_(350px<width<=580px)]:py-4.5`,
     String.raw`[@container_headerpreview_(width<=580px)]:[background-image:none] [@container_headerpreview_(width<=350px)]:px-3`,
-    String.raw`[@container_headerpreview_(width<=350px)]:py-3.5 [.fp-header-viewport_&]:sticky [.fp-header-viewport_&]:top-0`,
+    String.raw`[@container_headerpreview_(width<=350px)]:py-3.5 [.fp-header-viewport_&]:sticky [.fp-header-viewport_&]:top-[var(--staff-bar-height)]`,
     String.raw`[.fp-header-viewport_&]:[z-index:30] [.fp-header-viewport_&]:[border-bottom-width:0]`,
     String.raw`[.fp-header-viewport_&]:[border-bottom-style:none] [.fp-header-viewport_&]:[border-bottom-color:currentColor]`,
     String.raw`[@container_headerpreview_(width<=580px)]:[.fp-header-site_&]:[background-image:none]`,
@@ -387,108 +438,34 @@ const s = {
     String.raw`[@container_headerpreview_(700px<width<=1100px)]:[.fp-header-site_&]:gap-3.5`,
   ].join(" "),
   actions: "fp-header-actions hidden shrink-0 items-center gap-3 sm:flex",
-  navWrap: [
-    "fp-header-navWrap",
-    String.raw`relative mt-6 [@container_headerpreview_(width<=1030px)]:hidden [.fp-header-site_&]:pt-0`,
-    String.raw`[.fp-header-site_&]:[z-index:1] [.fp-header-site_&]:block [.fp-header-site_&]:max-w-[1920px]`,
-    String.raw`[.fp-header-site_&]:mx-auto [.fp-header-site_&]:my-0 [.fp-header-site_&::before]:absolute`,
-    String.raw`[.fp-header-site_&::before]:[z-index:-1] [.fp-header-site_&::before]:top-3 [.fp-header-site_&::before]:right-[-12px]`,
-    String.raw`[.fp-header-site_&::before]:bottom-[-12px] [.fp-header-site_&::before]:left-3`,
-    String.raw`[.fp-header-site_&::before]:bg-surface [.fp-header-site_&::before]:[content:none]`,
-    String.raw`[.fp-header-site_&::before]:rounded-ui [.fp-header-site_&::before]:border`,
-    String.raw`[.fp-header-site_&::before]:border-solid [.fp-header-site_&::before]:border-neutral-600`,
-    String.raw`[.fp-header-site_&::after]:absolute [.fp-header-site_&::after]:top-1.5 [.fp-header-site_&::after]:right-[-6px]`,
-    String.raw`[.fp-header-site_&::after]:bottom-[-6px] [.fp-header-site_&::after]:left-1.5`,
-    String.raw`[.fp-header-site_&::after]:bg-surface-raised [.fp-header-site_&::after]:[z-index:-1]`,
-    String.raw`[.fp-header-site_&::after]:[content:none] [.fp-header-site_&::after]:rounded-ui`,
-    String.raw`[.fp-header-site_&::after]:border [.fp-header-site_&::after]:border-solid`,
-    String.raw`[.fp-header-site_&::after]:border-neutral-600`,
-  ].join(" "),
-  shortcutDock: [
-    "fp-header-shortcutDock",
-    String.raw`[grid-template-columns:repeat(6,_minmax(0,_1fr))] flex justify-between items-stretch max-w-[none] pt-[3px] pb-0`,
-    String.raw`overflow-x-auto [scrollbar-width:none] px-0 mx-auto my-0 gap-0 [&::-webkit-scrollbar]:hidden`,
-    String.raw`[.fp-header-site_&]:pt-0`,
-  ].join(" "),
-  dockItem: [
-    "fp-header-dockItem",
-    String.raw`flex flex-col items-center justify-center min-w-0 min-h-12 text-muted bg-transparent`,
-    String.raw`[transition:color_140ms_ease,_background_140ms_ease] py-[5px] rounded-ui border-0 border-none`,
-    String.raw`border-[color:currentColor] gap-[5px] [@container_headerpreview_(width>700px)]:px-2.5`,
-    String.raw`[@container_headerpreview_(width<=700px)]:px-0.5 motion-reduce:[transition:none]`,
-    String.raw`[@container_headerpreview_(width>700px)]:[&_>_span]:text-[length:11px] [&_>_span]:leading-[1.2]`,
-    String.raw`[&_>_span]:font-medium [&_>_span]:whitespace-nowrap`,
-    String.raw`[@container_headerpreview_(width<=700px)]:[&_>_span]:text-[length:9px] [&[aria-current]]:text-cream`,
-    String.raw`[&[aria-current]]:bg-surface-raised`,
-    String.raw`[&:focus-visible]:[outline-offset:-2px] [.fp-header-shortcutDock_&]:relative`,
-    String.raw`[.fp-header-shortcutDock_&]:[flex:1_0_auto] [.fp-header-shortcutDock_&]:flex-row [.fp-header-shortcutDock_&]:min-h-9`,
-    String.raw`[.fp-header-shortcutDock_&]:bg-transparent [.fp-header-shortcutDock_&]:text-muted [.fp-header-shortcutDock_&]:px-3`,
-    String.raw`[.fp-header-shortcutDock_&]:py-2 [.fp-header-shortcutDock_&]:border-0`,
-    String.raw`[.fp-header-shortcutDock_&]:border-none [.fp-header-shortcutDock_&]:border-[color:currentColor]`,
-    String.raw`[.fp-header-site_&_>_svg]:w-4.5 [.fp-header-site_&_>_svg]:h-4.5 [.fp-header-site_&_>_svg]:text-accent`,
-    String.raw`[.fp-header-shortcutDock_&_>_span]:text-[length:12px]`,
-    String.raw`[.fp-header-shortcutDock_&_>_span]:font-normal [.fp-header-shortcutDock_&_>_span]:leading-[20px]`,
-    String.raw`[.fp-header-shortcutDock_&_>_svg]:hidden`,
-    String.raw`[.fp-header-shortcutDock_&[aria-current]]:text-accent`,
-    String.raw`[.fp-header-shortcutDock_&[aria-current]]:bg-transparent`,
-    String.raw`[.fp-header-site_&[aria-current]_>_svg]:text-accent`,
-    String.raw`[.fp-header-site_.fp-header-shortcutDock_&_>_span]:text-[length:14px]`,
-    String.raw`[.fp-header-site_.fp-header-shortcutDock_&_>_span]:leading-[20px]`,
-    String.raw`[.fp-header-shortcutDock_.fp-header-dockItem_+_&::before]:[content:""]`,
-    String.raw`[.fp-header-shortcutDock_.fp-header-dockItem_+_&::before]:absolute`,
-    String.raw`[.fp-header-shortcutDock_.fp-header-dockItem_+_&::before]:left-0`,
-    String.raw`[.fp-header-shortcutDock_.fp-header-dockItem_+_&::before]:top-[calc(50%_-_6px)]`,
-    String.raw`[.fp-header-shortcutDock_.fp-header-dockItem_+_&::before]:h-3`,
-    String.raw`[.fp-header-shortcutDock_.fp-header-dockItem_+_&::before]:w-[1px]`,
-    String.raw`[.fp-header-shortcutDock_.fp-header-dockItem_+_&::before]:[background:#f6efe523]`,
-    String.raw`[.fp-header-shortcutDock_&[aria-current]::after]:[box-shadow:0_0_6px_currentColor]`,
-    String.raw`[.fp-header-shortcutDock_&[aria-current]::after]:[content:""]`,
-    String.raw`[.fp-header-shortcutDock_&[aria-current]::after]:absolute [.fp-header-shortcutDock_&[aria-current]::after]:bottom-0`,
-    String.raw`[.fp-header-shortcutDock_&[aria-current]::after]:left-[calc(50%_-_16px)]`,
-    String.raw`[.fp-header-shortcutDock_&[aria-current]::after]:w-8 [.fp-header-shortcutDock_&[aria-current]::after]:h-[1px]`,
-    String.raw`[.fp-header-shortcutDock_&[aria-current]::after]:[background:currentColor]`,
-  ].join(" "),
   iconButton: [
     "fp-header-iconButton",
-    String.raw`inline-flex items-center justify-center w-7.5 h-9.5 bg-transparent [color:#f6efe5] shrink-0 p-0`,
+    String.raw`inline-flex items-center justify-center w-7.5 h-9.5 bg-transparent text-cream shrink-0 p-0`,
     String.raw`[.fp-header-topRow_&:not(:hover)]:text-muted`,
     String.raw`rounded-ui border-0 border-none border-[color:currentColor]`,
     String.raw`[&:hover]:[color:var(--header-hover-color,var(--color-accent))] [.fp-header-mobileMenu_&]:w-9 [.fp-header-mobileMenu_&]:h-9`,
-    String.raw`[.fp-header-site_.fp-header-header_&]:h-9`,
   ].join(" "),
   brand: [
     "fp-header-brand",
-    String.raw`flex items-center bg-transparent [color:#f6efe5] text-left p-0 border-0 border-none border-[color:currentColor]`,
-    String.raw`[@container_headerpreview_(width>580px)]:gap-2.5 [@container_headerpreview_(width<=580px)]:gap-[7px]`,
+    String.raw`flex min-h-11 min-w-11 items-center bg-transparent p-0 border-0 border-none`,
     String.raw`[@container_headerpreview_(width<=700px)]:[.fp-header-site_&]:[grid-column:1]`,
     String.raw`[.fp-header-site_.fp-header-topRow_&]:shrink-0`,
     String.raw`[@container_headerpreview_(width<=999px)]:[.fp-header-site_.fp-header-topRow_&]:mr-auto`,
   ].join(" "),
-  brandName: [
-    "fp-header-brandName",
-    String.raw`[@container_headerpreview_(width>350px)]:text-[length:20px] whitespace-nowrap font-medium tracking-[-0.025em] flex`,
-    String.raw`items-center leading-[1.3] gap-1.5 [@container_headerpreview_(width<=580px)]:w-5.5`,
-    String.raw`[@container_headerpreview_(width<=580px)]:h-[27px] [@container_headerpreview_(width<=350px)]:text-[length:17px]`,
-    String.raw`[.fp-header-site_&]:w-auto [.fp-header-site_&]:h-auto [.fp-header-site_&]:text-[length:20px]`,
-    String.raw`[.fp-header-site_&]:leading-[26px]`,
-  ].join(" "),
   inlineNavigation: [
     "fp-header-inlineNavigation",
-    String.raw`flex items-center justify-evenly gap-2.5 [.fp-header-site_&]:justify-evenly [.fp-header-site_&]:gap-3`,
+    "flex items-center justify-evenly",
     String.raw`[@container_headerpreview_(width<=1200px)]:[.fp-header-site_&]:hidden`,
     String.raw`[@container_headerpreview_(width>999px)]:[.fp-header-site_.fp-header-topRow_&]:flex`,
     String.raw`[.fp-header-site_.fp-header-topRow_&]:[flex:1] [.fp-header-site_.fp-header-topRow_&]:justify-center`,
-    String.raw`[@container_headerpreview_(width>1100px)]:[.fp-header-site_.fp-header-topRow_&]:gap-5.5`,
-    String.raw`[@container_headerpreview_(width<=1100px)]:[.fp-header-site_.fp-header-topRow_&]:gap-3.5`,
     String.raw`[@container_headerpreview_(width<=999px)]:[.fp-header-site_.fp-header-topRow_&]:hidden`,
   ].join(" "),
   searchTrigger: [
     "fp-header-searchTrigger",
     String.raw`[@container_headerpreview_(width>1200px)]:[.fp-header-site_&]:[grid-column:3] [.fp-header-site_&]:[grid-row:1]`,
-    String.raw`[.fp-header-site_&]:w-9 [.fp-header-site_&]:h-9`,
     String.raw`[@container_headerpreview_(width<=1200px)]:[.fp-header-site_&]:[grid-column:2]`,
     String.raw`[.fp-header-site_.fp-header-topRow_&]:inline-flex [.fp-header-site_.fp-header-topRow_&]:shrink-0`,
-    String.raw`[.fp-header-site_.fp-header-topRow_&]:w-9 [.fp-header-site_.fp-header-topRow_&]:h-9`,
+    String.raw`[.fp-header-site_.fp-header-topRow_&]:size-11`,
   ].join(" "),
   menuTrigger: [
     "fp-header-menuTrigger",
@@ -501,21 +478,21 @@ const s = {
     String.raw`[@container_headerpreview_(width<=1200px)]:[.fp-header-site_&]:[grid-column:4]`,
     String.raw`[@container_headerpreview_(width>999px)]:[.fp-header-site_.fp-header-topRow_&]:hidden`,
     String.raw`[@container_headerpreview_(width<=999px)]:[.fp-header-site_.fp-header-topRow_&]:inline-flex`,
-    String.raw`[@container_headerpreview_(width<=999px)]:[.fp-header-site_.fp-header-topRow_&]:w-9`,
-    String.raw`[@container_headerpreview_(width<=999px)]:[.fp-header-site_.fp-header-topRow_&]:h-9`,
+    String.raw`[@container_headerpreview_(width<=999px)]:[.fp-header-site_.fp-header-topRow_&]:size-11`,
   ].join(" "),
   mobileMenu: [
-    "fp-header-mobileMenu absolute inset-x-0 top-[var(--header-primary-height)] z-[2] flex h-[calc(100dvh_-_var(--header-primary-height))] flex-col overflow-hidden bg-ink pb-[env(safe-area-inset-bottom)]",
+    "fp-header-mobileMenu absolute inset-x-0 top-[var(--header-primary-height)] z-[2] flex h-[calc(100dvh_-_var(--header-primary-height)_-_var(--staff-bar-height))] flex-col overflow-hidden bg-ink pb-[env(safe-area-inset-bottom)]",
     "data-[state=closed]:hidden",
     "motion-safe:[clip-path:inset(0)] motion-safe:transition-[opacity,translate,clip-path,display] motion-safe:transition-discrete motion-safe:duration-150 motion-safe:ease-out",
-    "motion-safe:starting:opacity-0 motion-safe:starting:-translate-y-1.5 motion-safe:starting:[clip-path:inset(6px_0_0)]",
-    "motion-safe:data-[state=closed]:opacity-0 motion-safe:data-[state=closed]:-translate-y-1.5 motion-safe:data-[state=closed]:[clip-path:inset(6px_0_0)] motion-safe:data-[state=closed]:duration-100",
+    "motion-safe:starting:opacity-0 motion-safe:starting:-translate-y-2 motion-safe:starting:[clip-path:inset(8px_0_0)]",
+    "motion-safe:data-[state=closed]:opacity-0 motion-safe:data-[state=closed]:-translate-y-2 motion-safe:data-[state=closed]:[clip-path:inset(8px_0_0)]",
   ].join(" "),
   mobileLink: [
     "glass-surface glass-panel backdrop-filter-none [--glass-sheen:3%]",
     "flex h-full min-h-12 w-full flex-wrap content-center items-center gap-x-1.5 gap-y-1 rounded-ui px-3 py-2 text-left text-base leading-5 font-medium",
     "hover:border-muted/50 hover:text-white focus-visible:-outline-offset-2 aria-[current=page]:border-accent/40 aria-[current=page]:bg-surface-raised aria-[current=page]:text-accent",
   ].join(" "),
+  mobilePanelTrigger: "justify-between aria-expanded:border-accent/40 aria-expanded:text-accent [&_svg]:size-4 [&[aria-expanded=true]_svg]:rotate-180",
   phoneAccounts: "fp-header-phoneAccounts page-container grid auto-cols-fr grid-flow-col gap-2.5",
   accountLink: "inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-ui border border-transparent py-[7px] text-sm leading-5",
   signUpLink: [

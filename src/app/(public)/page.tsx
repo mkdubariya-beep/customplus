@@ -1,10 +1,11 @@
 // PURPOSE: Presents customplus's firm finder, offers, comparisons, and latest articles.
 // INPUTS/OUTPUTS: Exports Home and canonical metadata. Renders the wider firm table above the main content gutter.
-// DEPENDS ON: FirmFinder, HeaderPageContent, OfferPlans, PostCard, the program catalog, and published Prisma posts.
+// DEPENDS ON: Card, FirmFinder, HeaderPageContent, OfferPlans, PostCard, the program catalog, and published Prisma posts.
 // USED BY: Next.js App Router at the root path.
-// NOTES: The public layout supplies the shared header and footer.
+// NOTES: The comparison callout uses the shared glow card tone. The public layout supplies the header and footer.
 
 import { Button } from "@/components/ui/core/button";
+import { Card } from "@/components/ui/core/card";
 import { Icon } from "@/components/ui/core/icon";
 import { FirmFinder } from "@/components/ui/layout/firm-finder";
 import { HeaderPageContent } from "@/components/ui/layout/homepage-content";
@@ -38,13 +39,13 @@ export default async function Home() {
             <OfferPlans />
           </section>
 
-          <section aria-labelledby="home-compare" className="glass-surface flex flex-wrap items-center justify-between gap-4 rounded-ui p-[var(--panel-padding)]">
+          <Card tone="glow" role="region" aria-labelledby="home-compare" className="flex flex-wrap items-center justify-between gap-4 p-[var(--panel-padding)]">
             <div>
               <h2 id="home-compare">Compare challenge plans</h2>
               <p className="mt-1 text-muted">Put fees, evaluation rules, and payout terms side by side.</p>
             </div>
             <Button href="/compare" variant="outline" arrow={false}><Icon name="columns" /> Open comparison</Button>
-          </section>
+          </Card>
 
           <section aria-labelledby="home-news" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">

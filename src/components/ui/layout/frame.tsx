@@ -2,7 +2,7 @@
 // INPUTS/OUTPUTS: Exports SiteFrame, useSiteFrame, homeSectionCopy, and siteNavigationItems. SiteFrame accepts route content, header, and footer.
 // DEPENDS ON: Next.js navigation, React context and Suspense, ToastProvider, and styles/tw.ts.
 // USED BY: PublicFrame, SiteHeader, HomepageContent, and ComponentGuide.
-// NOTES: Favorite Firms opens the saved firms page in the member account. Topic actions without dedicated routes use Home.
+// NOTES: The root layout provides the skip link. Topic actions without dedicated routes use Home.
 
 "use client";
 
@@ -126,7 +126,6 @@ export function SiteFrame({ header, footer, children }: { header: ReactNode; foo
           <div className={tw(s.site)}
             data-testid="tradeframe-header-page" data-header-layout="balanced">
             <ToastProvider>
-              <a href="#main" inert={mobileMenuOpen} className="sr-only rounded-ui bg-cream p-2 text-ink focus:not-sr-only focus:fixed focus:z-[100] focus:top-2 focus:left-2">Skip to content</a>
               {header}
               <div inert={mobileMenuOpen}>
                 <main id="main" tabIndex={-1} className="fp-header-pageBody min-w-0 min-h-[calc(100dvh_-_88px)]">

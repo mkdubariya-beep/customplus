@@ -1,93 +1,77 @@
 /*
-PURPOSE: Lay out the staff workspace and adapt the Hub Theme to dense management forms.
-INPUTS/OUTPUTS: Admin views and the shared theme tokens produce responsive navigation, panels and forms.
-DEPENDS ON: The admin layout, ActionForm, and Hub Theme tokens and utilities in globals.css.
-USED BY: The admin route layout.
-NOTES: All selectors target admin classes because Next.js preserves styles across navigation.
+PURPOSE: Arrange the staff sidebar, post and account management tables, and form controls.
+INPUTS/OUTPUTS: Admin markup becomes a responsive sidebar and content grid.
+DEPENDS ON: The admin route layout, shared UI controls, and tokens in globals.css.
+USED BY: Overview, Editorial, Users, and Roles.
+NOTES: Users and Roles share table styling. Long email addresses use two lines in narrow tables.
 */
 .admin-shell {
-  min-height: 100dvh;
-  background: var(--color-ink);
-  color: var(--color-cream);
-}
-
-.admin-topbar {
-  border-bottom: 1px solid var(--color-line);
-}
-
-.admin-topbar-content,
-.admin-account-nav {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3) var(--space-4);
-  flex-wrap: wrap;
-}
-
-.admin-topbar-content {
-  min-height: 64px;
-  justify-content: space-between;
-  padding-block: var(--space-2);
-}
-
-.admin-brand {
-  font-size: 1.25rem;
-  font-weight: 500;
-  letter-spacing: -0.025em;
-}
-
-.admin-account-nav {
-  gap: var(--space-3);
-  color: var(--color-muted);
-}
-
-.admin-account-nav .admin-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--control-height);
+  min-height: calc(100dvh - var(--staff-bar-height));
 }
 
 .admin-frame {
   display: grid;
-  grid-template-columns: minmax(11rem, 14rem) minmax(0, 1fr);
-  gap: clamp(var(--space-5), 3vw, var(--space-10));
-  padding-block: clamp(var(--space-6), 4vw, var(--space-12)) var(--space-16);
+  grid-template-columns: minmax(11.5rem, 13rem) minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 2rem);
+  padding-block: var(--space-5) var(--space-12);
 }
 
 .admin-sidebar {
   position: sticky;
-  top: var(--space-4);
+  top: calc(var(--staff-bar-height) + var(--space-5));
   align-self: start;
-  min-width: 0;
-  padding: var(--space-3);
-}
-
-.admin-sidebar-heading {
   display: flex;
-  align-items: flex-start;
   flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-2) var(--space-4);
-  font-weight: 600;
+  gap: 1.5rem;
+  min-width: 0;
 }
 
-.admin-sidebar-heading .tag {
-  color: var(--color-accent);
+.admin-brand {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.45rem;
+  min-height: 2.25rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.admin-brand img {
+  flex-shrink: 0;
 }
 
 .admin-navigation {
   display: grid;
-  gap: var(--space-1);
+  gap: 1.25rem;
+}
+
+.admin-nav-group p {
+  margin: 0 0 0.35rem 0.6rem;
+  color: var(--color-muted);
+  font-size: 0.69rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.admin-nav-group ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .admin-navigation a {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-height-large);
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid transparent;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.65rem;
   border-radius: var(--radius-ui);
   color: var(--color-muted);
+  font-weight: 500;
 }
 
 .admin-navigation a:hover {
@@ -95,11 +79,9 @@ NOTES: All selectors target admin classes because Next.js preserves styles acros
   color: var(--color-cream);
 }
 
-.admin-navigation a[aria-current="page"] {
-  border-color: color-mix(in srgb, var(--color-accent) 28%, transparent);
+.admin-navigation a[aria-current] {
   background: color-mix(in srgb, var(--color-accent) 10%, transparent);
   color: var(--color-accent);
-  font-weight: 600;
 }
 
 .admin-link {
@@ -116,11 +98,15 @@ NOTES: All selectors target admin classes because Next.js preserves styles acros
 }
 
 .admin-content h1 {
-  font-size: var(--text-display);
+  font-size: clamp(1.85rem, 3vw, 2.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
 }
 
 .admin-content h2 {
-  font-size: var(--text-h3);
+  font-size: 1.15rem;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
 .admin-content :is(h2, h3, code) {
@@ -137,106 +123,22 @@ NOTES: All selectors target admin classes because Next.js preserves styles acros
   margin-bottom: var(--space-5);
 }
 
+.admin-heading {
+  min-height: 3rem;
+}
+
 .admin-card-heading,
 .admin-card > h2,
 .admin-notice {
   margin-bottom: var(--space-4);
 }
 
-.admin-metrics {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  gap: var(--space-4);
-  margin-bottom: var(--space-5);
-}
-
-.admin-metric {
-  min-width: 0;
-  padding: var(--card-padding);
-}
-
-.admin-metric dt {
-  color: var(--color-muted);
-  font-weight: 500;
-}
-
-.admin-metric dd {
-  margin-top: var(--space-2);
-  font-size: var(--text-h1);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.admin-card {
-  min-width: 0;
-  padding: var(--panel-padding);
-}
-
 .admin-card > p + form {
   margin-top: var(--space-4);
 }
 
-.admin-list,
-.admin-permissions {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.admin-draft-summary,
-.admin-person {
-  display: grid;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.admin-draft-summary:last-child,
-.admin-person:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.admin-draft-summary {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.admin-draft-summary > div,
-.admin-person > div {
-  overflow-wrap: anywhere;
-}
-
-.admin-draft-summary a {
-  font-weight: 600;
-}
-
-.admin-draft-summary small,
-.admin-draft-summary time,
-.admin-content .draft small {
-  display: block;
-  color: var(--color-muted);
-  font-size: var(--text-small);
-}
-
-.admin-editorial-grid,
-.admin-role-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  align-items: start;
-  gap: var(--layout-gap);
-}
-
-.admin-content .draft + .draft {
-  border-top: 1px solid var(--color-line);
-  margin-top: var(--space-5);
-  padding-top: var(--space-5);
-}
-
-.admin-content .draft h3 {
-  font-size: 1rem;
-  margin-bottom: var(--space-1);
+.admin-editorial-form {
+  max-width: 52rem;
 }
 
 .admin-draft-body {
@@ -245,25 +147,93 @@ NOTES: All selectors target admin classes because Next.js preserves styles acros
   white-space: pre-wrap;
 }
 
-.admin-content .draft details summary {
-  width: fit-content;
-  min-height: var(--control-height);
-  display: list-item;
-  padding-block: var(--space-2);
-  cursor: pointer;
-  color: var(--color-accent);
+.admin-post-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
 }
 
-.admin-content .draft form {
-  margin-top: var(--space-2);
+.admin-post-table th {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
 }
 
-.admin-content .draft:target,
-.admin-content section:target {
-  outline: 1px solid var(--color-accent);
-  outline-offset: var(--space-1);
-  border-radius: var(--radius-ui);
+.admin-post-table th:first-child {
+  width: 55%;
 }
+
+.admin-post-table th:nth-child(2) {
+  width: 21%;
+}
+
+.admin-post-table :is(td, th) {
+  padding: 0.65rem 0.35rem;
+  border-bottom: 1px solid var(--color-line);
+  overflow-wrap: anywhere;
+}
+
+.admin-post-table :is(td, th):first-child {
+  padding-left: 0;
+}
+
+.admin-post-table :is(td, th):last-child {
+  padding-right: 0;
+}
+
+.admin-post-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-post-title {
+  font-weight: 600;
+}
+
+.admin-post-table small,
+.admin-post-table time {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.admin-post-table small {
+  display: block;
+  line-height: 1.45;
+}
+
+.admin-mobile-date {
+  display: none;
+}
+
+.admin-post-status {
+  color: var(--color-muted);
+}
+
+.admin-post-status[data-status="published"] {
+  color: var(--color-success);
+}
+
+.admin-post-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 34rem) {
+  .admin-post-table th:first-child {
+    width: 72%;
+  }
+
+  .admin-post-table th:nth-child(2) {
+    width: 28%;
+  }
+
+  .admin-updated {
+    display: none;
+  }
+
+  .admin-mobile-date {
+    display: inline;
+  }}
 
 .admin-form-fields {
   display: grid;
@@ -280,15 +250,11 @@ NOTES: All selectors target admin classes because Next.js preserves styles acros
   font-weight: 500;
 }
 
-.admin-search,
-.admin-inline-form > .admin-form-fields {
+.admin-search {
   display: flex;
   align-items: flex-end;
   flex-wrap: wrap;
   gap: var(--space-3);
-}
-
-.admin-search {
   margin-bottom: var(--space-3);
 }
 
@@ -305,108 +271,186 @@ NOTES: All selectors target admin classes because Next.js preserves styles acros
   color: var(--color-muted);
 }
 
-.admin-search .button,
-.admin-inline-form .button {
+.admin-search .button {
   min-height: var(--text-field-height);
 }
 
-.admin-inline-form .admin-field {
-  flex: 1 1 10rem;
-}
-
-.admin-select {
+.admin-management-table {
   width: 100%;
-  min-width: 0;
-  min-height: var(--text-field-height);
-  padding-inline: var(--text-field-padding-x);
-  border: 1px solid var(--text-field-border);
-  background: var(--text-field-background);
-  color: var(--text-field-foreground);
-  font-weight: 400;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
 }
 
-.admin-select:disabled {
-  opacity: 0.55;
+.admin-management-table :is(th, td) {
+  padding: 0.9rem 0.65rem;
+  border-bottom: 1px solid var(--color-line);
+  overflow-wrap: anywhere;
 }
 
-.admin-person {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-}
-
-.admin-person p {
-  margin: var(--space-1) 0 var(--space-2);
+.admin-management-table thead th {
+  padding-block: var(--space-2);
   color: var(--color-muted);
+  font-size: var(--text-small);
+  font-weight: 500;
 }
 
-.admin-person .tag {
+.admin-management-table :is(th, td):first-child {
+  padding-left: 0;
+}
+
+.admin-management-table :is(th, td):last-child {
+  padding-right: 0;
+  text-align: right;
+}
+
+.admin-roles-table thead th:first-child {
+  width: 28%;
+}
+
+.admin-roles-table thead th:nth-child(2) {
+  width: 4rem;
+}
+
+.admin-roles-table thead th:last-child {
+  width: 6rem;
+}
+
+.admin-users-table thead th:first-child {
+  width: 28%;
+}
+
+.admin-users-table thead th:nth-child(3) {
+  width: 24%;
+}
+
+.admin-users-table thead th:last-child {
+  width: 3rem;
+}
+
+.admin-users-table th[scope="row"] {
+  font-weight: 600;
+}
+
+.admin-users-table .tag {
+  display: inline-block;
   max-width: 100%;
   white-space: normal;
 }
 
-.admin-role-grid {
-  margin-top: var(--layout-gap);
+.admin-role-name {
+  display: block;
+  font-weight: 600;
 }
 
-.admin-role-details {
-  display: grid;
-  gap: var(--space-3);
-}
-
-.admin-role-details > code {
+.admin-roles-table code {
   color: var(--color-muted);
+  font-size: var(--text-small);
+  font-weight: 400;
+}
+
+.admin-role-count {
+  font-variant-numeric: tabular-nums;
 }
 
 .admin-permissions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.admin-danger {
+.admin-danger.button {
   border-color: color-mix(in srgb, var(--color-error) 50%, transparent);
   background: transparent;
   color: var(--color-error);
 }
 
-.admin-danger:hover:enabled {
+.admin-danger.button:hover:enabled {
   background: color-mix(in srgb, var(--color-error) 12%, var(--color-ink));
+  color: var(--color-error);
 }
 
-@media (max-width: 767px) {
+@media (max-width: 42rem) {
+  .admin-roles-table thead th:first-child {
+    width: auto;
+  }
+
+  .admin-roles-table th.admin-role-permissions,
+  .admin-roles-table td.admin-role-permissions {
+    display: none;
+  }
+
+  .admin-users-table :is(th, td):not(:first-child) {
+    padding-left: 0.375rem;
+  }
+
+  .admin-users-table :is(th, td):not(:last-child) {
+    padding-right: 0.375rem;
+  }
+
+  .admin-users-table {
+    font-size: var(--text-small);
+    line-height: var(--line-small);
+  }
+
+  .admin-users-table thead th:first-child {
+    width: 22%;
+  }
+
+  .admin-users-table thead th:nth-child(3) {
+    width: 35%;
+  }
+
+  .admin-users-table thead th:last-child {
+    width: 2.625rem;
+  }
+
+  .admin-users-table .tag {
+    padding-inline: var(--space-1);
+  }
+
+  .admin-user-email {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 56rem) {
   .admin-frame {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .admin-sidebar {
     position: static;
+    gap: 0.6rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--color-line);
   }
 
-  .admin-sidebar-heading {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: var(--space-2);
+  .admin-nav-group p {
+    display: none;
   }
 
   .admin-navigation {
     display: flex;
     flex-wrap: wrap;
+    gap: 0.25rem;
   }
 
-  .admin-select {
-    font-size: 16px;
+  .admin-nav-group,
+  .admin-nav-group ul {
+    display: contents;
   }
-}
 
-@media (max-width: 560px) {
-  .admin-person {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 380px) {
-  .admin-draft-summary {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-1);
+  .admin-navigation a {
+    gap: 0.35rem;
+    min-height: 2.25rem;
+    padding-inline: 0.48rem;
+    font-size: 0.8125rem;
   }
 }

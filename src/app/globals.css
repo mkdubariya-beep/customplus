@@ -1,9 +1,9 @@
 /*
- * PURPOSE: Defines customplus's global theme, base styles, shared utilities, and overlay motion.
+ * PURPOSE: Defines customplus's global theme, base styles, shared utilities, and overlay and curtain motion.
  * INPUTS/OUTPUTS: Takes Tailwind CSS v4 and emits theme tokens, layout and glass utilities, document defaults, and animation classes.
  * DEPENDS ON: Tailwind CSS and postcss.config.mjs.
  * USED BY: src/app/layout.tsx and site components through theme tokens and shared utilities.
- * NOTES: Ink is the page background. Combine glass-surface with glass-panel for a dark tint adjustable through --glass-tint.
+ * NOTES: The cream token supplies pure white foregrounds. The solid accent is #80D4E5 and has its own token.
  */
 
 @import "tailwindcss";
@@ -12,8 +12,8 @@
   --color-ink: #0F0E0F;
   --color-surface: #171717;
   --color-surface-raised: #202020;
-  --color-cream: #f6efe5;
-  --color-accent: #a5d7f4;
+  --color-cream: #FFFFFF;
+  --color-accent: #80d4e5;
   --color-accent-start: #c6f9e9;
   --color-accent-end: #85b9ed;
   --color-warning: #ff853d;
@@ -61,7 +61,7 @@
   --duration-action: 150ms;
   --ease-action: cubic-bezier(0.4, 0, 0.2, 1);
   --menu-surface: var(--color-surface);
-  --menu-foreground: #f6efe5;
+  --menu-foreground: var(--color-cream);
   --menu-muted: #b3aea8;
   --menu-border: var(--color-line);
   --menu-highlight: var(--color-surface-raised);
@@ -118,7 +118,7 @@
   --text-field-padding-x: 16px;
   --text-area-min-height: 124px;
   --text-field-background: var(--color-ink);
-  --text-field-foreground: #f6efe5;
+  --text-field-foreground: var(--color-cream);
   --text-field-border: #ffffff1f;
   --text-field-placeholder: #8b8d96;
   --text-field-focus: var(--color-accent);
@@ -131,8 +131,20 @@
   box-sizing: border-box;
 }
 html {
+  --staff-bar-height: 0px;
   scroll-behavior: smooth;
-  scroll-padding-top: 100px;
+  scroll-padding-top: calc(100px + var(--staff-bar-height));
+}
+html:has([data-staff-navigation]) {
+  --staff-bar-height: 4.25rem;
+}
+@media (width >= 40rem) {
+  html:has([data-staff-navigation]) {
+    --staff-bar-height: 2.5rem;
+  }
+}
+html:has([data-mobile-menu-open]) .skip-to-content {
+  display: none;
 }
 body {
   margin: 0;
@@ -251,6 +263,14 @@ h3 { line-height: 1.3; }
       animation: overlay-pop-out 80ms ease-in;
     }
 
+    [data-curtain-viewport][data-state="open"] {
+      animation: curtain-slide-in 150ms ease-out both;
+    }
+
+    [data-curtain-viewport][data-state="closed"] {
+      animation: curtain-slide-out 150ms ease-out both;
+    }
+
     .overlay-backdrop[data-state="open"] {
       animation: overlay-fade-in 100ms ease-out;
     }
@@ -268,6 +288,14 @@ h3 { line-height: 1.3; }
 @keyframes overlay-pop-out {
   from { opacity: 1; transform: var(--overlay-base-transform, translate(0, 0)); }
   to { opacity: 0; transform: var(--overlay-base-transform, translate(0, 0)) translateY(3px) scale(.985); }
+}
+@keyframes curtain-slide-in {
+  from { opacity: 0; transform: translateY(-0.5rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes curtain-slide-out {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-0.5rem); }
 }
 @keyframes overlay-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes overlay-fade-out { from { opacity: 1; } to { opacity: 0; } }

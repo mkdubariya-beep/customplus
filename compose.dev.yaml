@@ -1,14 +1,16 @@
-# PURPOSE: Enable hot reload and writable migration history for Docker development.
-# INPUTS/OUTPUTS: Mounted src changes update the web app and migration files persist on the host.
+# PURPOSE: Run a separate Docker development image with hot reload and writable migration history.
+# INPUTS/OUTPUTS: Mounted source, public assets, and migration directories reflect host edits in the stack.
 # DEPENDS ON: compose.yaml, the development image stage and Next.js.
 # USED BY: Developers passing both Compose files.
 # NOTES: Rebuild after editing dependencies or the Prisma schema to regenerate the client.
 services:
   app:
+    image: ${COMPOSE_PROJECT_NAME:-customplus}-app-dev
     build:
       target: development
     volumes:
       - ./src:/app/src:ro
+      - ./public:/app/public:ro
   migrate:
     volumes:
       - ./prisma:/app/prisma

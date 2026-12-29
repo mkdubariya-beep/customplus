@@ -1,6 +1,6 @@
 <!--
-PURPOSE: Explain Docker setup, the public theme, and the member and staff workflows.
-INPUTS/OUTPUTS: A fresh checkout and Docker produce a running application.
+PURPOSE: Explain Docker and host development setup, the public theme, and the member and staff workflows.
+INPUTS/OUTPUTS: A fresh checkout runs through Docker or a host Next.js server with PostgreSQL.
 DEPENDS ON: Compose, Prisma, Better Auth, SMTP and the TypeScript permission map.
 USED BY: Developers and agents working on customplus.
 NOTES: Commands that write host files use the caller's UID. This README documents the strict JSON files.
@@ -139,6 +139,34 @@ compose.yaml  compose.dev.yaml    local stack and hot-reload override
 
 ## Development
 
+### Run Next.js on the host
+
+Use Node 24 and pnpm. When you use the optional Docker-backed development database below, put these settings in your private `.env.local`. Replace `dev-database-password` in both places with the same random hexadecimal value, and use a different random value of at least 32 characters for `BETTER_AUTH_SECRET`.
+
+```dotenv
+POSTGRES_PASSWORD=dev-database-password
+DATABASE_URL=postgresql://customplus:dev-database-password@127.0.0.1:5433/customplus
+BETTER_AUTH_SECRET=replace-with-a-separate-random-secret
+BETTER_AUTH_URL=http://127.0.0.1:3000
+SMTP_URL=smtp://127.0.0.1:1026
+MAILPIT_PORT=8027
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+```
+
+Start PostgreSQL and Mailpit in the separate development project, apply the migrations, and run Next.js.
+
+```sh
+docker compose -p customplus-host-dev --env-file .env.local -f compose.yaml -f compose.host.yaml up -d --wait db mailpit
+docker compose -p customplus-host-dev --env-file .env.local -f compose.yaml -f compose.host.yaml run --rm --no-deps --build migrate
+pnpm install
+pnpm run dev
+```
+
+Open [the host development app](http://127.0.0.1:3000) and [its email inbox](http://127.0.0.1:8027). Use the same hostname as `BETTER_AUTH_URL` for sign-in. The development command generates Prisma Client before starting Next.js. After a schema change, restart it or run `pnpm run generate`.
+
+### Run Next.js in Docker
+
 Start the development image with a bind-mounted source directory for hot reload. This uses the same local database and port as the default configuration.
 
 ```sh
@@ -152,7 +180,7 @@ docker compose -f compose.yaml -f compose.dev.yaml run --rm --user "$(id -u):$(i
 docker compose -f compose.yaml -f compose.dev.yaml up -d --build --wait
 ```
 
-The checked-in npm lockfile supports reproducible installs. Next.js writes its declaration and build files inside the container, and Prisma generates its client there. The standalone runtime serves the release build.
+The checked-in npm lockfile supports reproducible Docker installs. The standalone runtime serves the release build.
 
 ## Documentation used
 
@@ -165,6 +193,6 @@ The checked-in npm lockfile supports reproducible installs. Next.js writes its d
 
 | File | PURPOSE | INPUTS/OUTPUTS | DEPENDS ON | USED BY | NOTES |
 | --- | --- | --- | --- | --- | --- |
-| `package.json` | Define app, auth, theme and build dependencies and commands. | Package versions and scripts → npm install and runtime commands. | npm and Node 24. | Docker builds and developers. | Direct dependencies are pinned. |
+| `package.json` | Define app dependencies and development, build and database commands. | Package versions and scripts → installation and runtime commands. | Node 24, a package manager, and Prisma CLI. | Docker builds and local developers. | The dev command generates Prisma Client before starting Next.js. |
 | `package-lock.json` | Reproduce the dependency graph. | Manifest and npm registry metadata → resolved versions and integrity hashes. | package.json and npm. | npm ci in Docker. | Regenerate with npm when dependencies change. |
 | `tsconfig.json` | Configure Next.js type checking. | App source and generated types → compiler diagnostics. | Next.js, TypeScript and Prisma generation. | next build and editors. | The @/ alias resolves to src/. |

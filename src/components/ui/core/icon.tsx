@@ -1,7 +1,7 @@
 // PURPOSE: Renders a named stroke icon as inline SVG.
 // INPUTS/OUTPUTS: Exports Icon. Accepts an optional name and className.
 // DEPENDS ON: SVG path data in this file and styles/tw.ts.
-// USED BY: The shared header, search popup, member workspace, account pages, core controls, and component guide.
+// USED BY: Shared navigation, table action menus, account pages, core controls, and the component guide.
 // NOTES: The default is an arrow. All icons are decorative.
 
 import { tw } from "@/styles/tw";
@@ -11,13 +11,14 @@ export function Icon({
   className = "",
 }: {
   name?:
-    "arrow" | "search" | "menu" | "close" | "down" | "plus" | "check" | "left" | "calendar" | "heart" | "columns" | "tag" | "user" | "sliders";
+    "arrow" | "search" | "menu" | "more" | "close" | "down" | "plus" | "check" | "left" | "calendar" | "heart" | "columns" | "tag" | "user" | "sliders";
   className?: string;
 }) {
   const paths = {
     arrow: "M5 12h14M12 5l7 7-7 7",
     search: "m21 21-4.4-4.4M19 10.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0",
     menu: "M4 7h16M4 12h16M4 17h16",
+    more: "M12 4a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm0 7a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm0 7a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z",
     close: "m6 6 12 12M6 18 18 6",
     down: "m6 9 6 6 6-6",
     plus: "M12 5v14M5 12h14",

@@ -1,8 +1,8 @@
 // PURPOSE: Render themed Better Auth controls for credentials, verification, Google and sign-out.
-// INPUTS/OUTPUTS: Account forms and buttons call Better Auth and show feedback or navigate.
+// INPUTS/OUTPUTS: Account forms and shared sign-out controls call Better Auth and show styled feedback or navigate.
 // DEPENDS ON: Better Auth, the mounted /api/auth endpoint, themed Button and TextField, and the local Google mark.
 // USED BY: Login, signup, verification, account settings and the site headers.
-// NOTES: Sign-in goes through the verification route. Google linking returns to /account.
+// NOTES: Sign-in goes through verification. Successful sign-out reloads Home with the session cleared.
 "use client";
 
 import { createAuthClient } from "better-auth/react";
@@ -148,21 +148,36 @@ export function GoogleButton({ connect = false, separated = false }: { connect?:
   );
 }
 
-export function SignOut({ className = "text-button" }: { className?: string }) {
+export function useSignOut() {
   const [error, setError] = useState(false);
+  const [pending, setPending] = useState(false);
+
   async function signOut() {
+    setError(false);
+    setPending(true);
     try {
       const result = await auth.signOut();
       if (result.error) return setError(true);
       window.location.assign("/");
     } catch {
       setError(true);
+    } finally {
+      setPending(false);
     }
   }
+
+  return { error, pending, signOut };
+}
+
+export function SignOut({ className = "text-button", errorClassName }: {
+  className?: string;
+  errorClassName?: string;
+}) {
+  const { error, pending, signOut } = useSignOut();
   return (
     <>
-      <button type="button" className={className} onClick={signOut}>Sign out</button>
-      {error && <small role="alert">Sign-out failed. Try again.</small>}
+      <button type="button" className={className} onClick={signOut} disabled={pending}>Sign out</button>
+      {error && <small role="alert" className={errorClassName}>Sign-out failed. Try again.</small>}
     </>
   );
 }

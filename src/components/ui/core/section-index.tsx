@@ -2,7 +2,7 @@
 // INPUTS/OUTPUTS: Exports SectionIndex. Accepts ordered section IDs, labels, and optional layout classes.
 // DEPENDS ON: React, the corresponding page anchors, theme colors, and Icon.
 // USED BY: The component guide, blog articles, and firm overviews.
-// NOTES: The list sticks on desktop and collapses below 1024px.
+// NOTES: The list sticks below the headers on desktop and collapses below 1024px.
 
 "use client";
 
@@ -24,7 +24,7 @@ export function SectionIndex({ sections, className = "" }: SectionIndexProps) {
     let frame = 0;
 
     function update() {
-      const top = (header?.getBoundingClientRect().height ?? 88) + 40;
+      const top = (header?.getBoundingClientRect().bottom ?? 88) + 40;
       let active = sections[0]?.id;
       for (const target of targets) {
         if (target && target.getBoundingClientRect().top <= top) active = target.id;
@@ -68,7 +68,7 @@ export function SectionIndex({ sections, className = "" }: SectionIndexProps) {
   );
 
   return (
-    <nav aria-label="On this page" className={`min-w-0 self-start lg:sticky lg:top-28 ${className}`}>
+    <nav aria-label="On this page" className={`min-w-0 self-start lg:sticky lg:top-[calc(7rem_+_var(--staff-bar-height))] ${className}`}>
       <div className="hidden lg:block">
         <p className="mb-3 font-semibold">On this page</p>
         {links}

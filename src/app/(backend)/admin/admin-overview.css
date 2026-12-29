@@ -1,0 +1,234 @@
+/*
+PURPOSE: Lay out the overview's shared cards, activity list, and publishing panels.
+INPUTS/OUTPUTS: Scoped dashboard markup becomes a two-column desktop view and a stacked mobile view.
+DEPENDS ON: The overview route, shared UI controls, and global customplus tokens.
+USED BY: /admin.
+NOTES: Status counts remain readable without the progress graphic.
+*/
+.admin-crumb,
+.admin-activity-scope {
+  margin: 0 0 0.15rem;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+.admin-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.admin-metric {
+  position: relative;
+  min-width: 0;
+  min-height: 6.15rem;
+}
+
+.admin-metric dt {
+  padding-right: 2rem;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.admin-metric dd {
+  margin: 0.4rem 0 0;
+  font-size: 1.85rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.admin-metric-icon,
+.admin-queue-icon {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: var(--radius-ui);
+  background: var(--color-surface-raised);
+  color: var(--color-accent);
+}
+
+.admin-metric-icon {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.8rem;
+}
+
+.admin-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(15rem, 1fr);
+  align-items: start;
+  gap: 0.9rem;
+}
+
+.admin-insights {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.admin-activity-scope {
+  margin: 0.25rem 0 0;
+}
+
+.admin-activity-controls,
+.admin-activity-search {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.admin-activity-controls {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.8rem;
+}
+
+.admin-activity-search {
+  --text-field-height: 2.1rem;
+  --text-field-padding-x: 0.65rem;
+  flex: 1 1 11rem;
+  min-width: 0;
+  max-width: 15rem;
+}
+
+.admin-activity-search .button {
+  width: 2.1rem;
+  min-height: 2.1rem;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.admin-activity-clear {
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.admin-activity-empty {
+  min-height: 7rem;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.admin-progress-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+}
+
+.admin-progress-heading > span {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-progress-track {
+  display: flex;
+  height: 0.6rem;
+  margin: 1rem 0 0.7rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--color-accent-end);
+}
+
+.admin-progress-track[data-empty] {
+  background: var(--color-surface-raised);
+}
+
+.admin-progress-track span {
+  background: var(--color-accent-start);
+}
+
+.admin-progress-legend {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+}
+
+.admin-progress-legend div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.admin-progress-legend dt::before {
+  content: "";
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: var(--color-accent-start);
+}
+
+.admin-progress-legend div:last-child dt::before {
+  background: var(--color-accent-end);
+}
+
+.admin-progress-legend dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-queue-icon {
+  margin-bottom: 0.65rem;
+}
+
+.admin-queue > h2 {
+  margin-bottom: 0.35rem;
+}
+
+.admin-queue p {
+  margin: 0 0 1rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 68rem) {
+  .admin-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-insights {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+}
+
+@media (max-width: 34rem) {
+  .admin-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .admin-metric {
+    min-height: 5rem;
+    padding: 0.65rem;
+  }
+
+  .admin-metric dt {
+    padding-right: 0;
+  }
+
+  .admin-metric dd {
+    font-size: 1.55rem;
+  }
+
+  .admin-metric-icon {
+    right: 0.6rem;
+    bottom: 0.55rem;
+    width: 1.65rem;
+    height: 1.65rem;
+  }
+
+}

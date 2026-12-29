@@ -2,7 +2,7 @@
 // INPUTS/OUTPUTS: Accepts a program and returns an account resources sidebar.
 // DEPENDS ON: Next.js Image and Link, the local program type, Button, Icon, glass-surface, and the blog guide image.
 // USED BY: The firm Overview, Firm Details, and Offers pages.
-// NOTES: When a program has no URL for a particular policy, that link is skipped.
+// NOTES: Missing policy URLs are skipped. The sticky sidebar accounts for the sitewide staff bar.
 
 import Image from "next/image";
 import Link from "next/link";
@@ -19,7 +19,7 @@ export function ProfileSidebar({ program }: { program: FirmProgram }) {
   ];
 
   return (
-    <aside aria-label="Account resources" className="min-w-0 space-y-4 lg:sticky lg:top-28">
+    <aside aria-label="Account resources" className="min-w-0 space-y-4 lg:sticky lg:top-[calc(7rem_+_var(--staff-bar-height))]">
       <section aria-labelledby="program-cost" className="glass-surface space-y-3 rounded-ui p-4">
         <div className="flex items-center gap-2 text-muted">
           <Icon name="tag" />

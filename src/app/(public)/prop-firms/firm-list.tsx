@@ -1,8 +1,8 @@
 // PURPOSE: Lets readers search and compare the published terms of individual prop firm programs.
-// INPUTS/OUTPUTS: Exports FirmList. Search text and two filters determine which program cards it renders.
+// INPUTS/OUTPUTS: An optional starting market, search text, and current filters determine the visible programs.
 // DEPENDS ON: programs.ts, Next.js Link, React state, shared controls and cards, and glass-surface.
 // USED BY: app/prop-firms/page.tsx.
-// NOTES: The frosted toolbar groups search and both filters. Firm names link to local profiles.
+// NOTES: Unknown starting markets fall back to All markets. Firm names link to local profiles.
 
 "use client";
 
@@ -25,10 +25,12 @@ const evaluationOptions = [
   { value: "Two-step", label: "Two-step" },
 ];
 
-export function FirmList() {
+export function FirmList({ initialMarket }: { initialMarket?: string }) {
   const searchInput = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
-  const [market, setMarket] = useState("all");
+  const [market, setMarket] = useState(() => (
+    marketOptions.find(option => option.value === initialMarket)?.value ?? "all"
+  ));
   const [evaluation, setEvaluation] = useState("all");
   const term = query.trim().toLowerCase();
   const matches = programs.filter(program =>

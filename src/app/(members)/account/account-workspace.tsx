@@ -1,6 +1,6 @@
 // PURPOSE: Render the member workspace rail, route navigation and page heading.
 // INPUTS/OUTPUTS: The verified member's display details and active route produce the responsive account shell.
-// DEPENDS ON: Next.js navigation, themed Button and Icon, and the protected account layout.
+// DEPENDS ON: Next.js navigation, themed Avatar, Button and Icon, and the protected account layout.
 // USED BY: The overview, profile, saved firms and settings routes.
 // NOTES: The layout passes display details only. Each private data source checks the session on the server.
 "use client";
@@ -10,7 +10,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/core/button";
 import { Icon } from "@/components/ui/core/icon";
-import { MemberAvatar } from "./member-avatar";
+import { Avatar } from "@/components/ui/core/avatar";
 
 const sections = [
   { href: "/account", label: "Overview", title: "Member account", description: "Pick up your prop firm research.", icon: "columns" },
@@ -28,7 +28,7 @@ export function AccountWorkspace({ children, name, image }: { children: ReactNod
       <div className="mx-auto grid max-w-[76rem] gap-y-6 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-x-8 xl:gap-x-10">
         <aside aria-label="Member workspace" className="min-w-0 lg:border-r lg:border-line lg:pr-5">
           <div className="flex min-w-0 items-center gap-3">
-            <MemberAvatar name={name} image={image} size={40} />
+            <Avatar name={name} image={image} size={40} />
             <div className="min-w-0">
               <p className="font-semibold leading-5 wrap-anywhere">{name || "Member"}</p>
               <p className="mt-0.5 text-xs text-muted">Signed in</p>
